@@ -1,83 +1,117 @@
 from fastapi import FastAPI
 from recommend import Recommender
-from services.vector_service import VectorServices
+
+from services.vector_service import PostgreSQLDB
+from services.vector_service import CosineSearch
+
 from fastapi.middleware.cors import CORSMiddleware
 import redis
 import os
 import json
 import threading
+from abc import ABC, abstractmethod
 
 
-app = FastAPI(
-    title="MalikPetShop Recommender",
-    version="1.0.0"
-)
 
+    
+class Ingestion():
+    def __init__(self,recommender):
+        self.recommender=recommender
+    
+    def ingestProducts(self,payload:dict):
+        products_data=payload["products"]   # products_data will be an array of objects
+        return self.recommender.ingest_products(products_data)
+    
+    def ingestProduct(self,payload:dict):
+        product_data=payload["product"]   # product_data will be an object  
+        return self.recommender.ingest_product(product_data)
+    
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://localhost:5174",
-        "https://malik-pet-shop-main.vercel.app",
-        "malik-pet-shop-main-ovj0mol0i-taher-maliks-projects.vercel.app"
+class Recommendation():
+    def __init__(self,recommender):
+        self.recommender=recommender
+    
+    def recommendProducts(self,query:dict):
+        userQuery=query["userQuery"]
+        return self.recommender.recommend_products(userQuery)
         
-    ],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-r = redis.Redis(host='localhost') ## for local host stuff
-# r = redis.Redis(host=os.getenv("REDIS_URL"))
-
-vs=VectorServices()
-recommender=Recommender(vs)
-@app.get("/health")
-def health_check():
-    return {"status": "ok"}
-
-
-
-# this is the endpoint when server 1 is the one calls the server 2
-@app.post("/ingest")
-def ingest_endpoint(payload: dict):
-    # print(payload["products"])
-    products_data=payload["products"]   # products_data will be an array of objects
-    return recommender.ingest_products(products_data)
-
-@app.post("/ingestSingleProduct")
-def ingestSingleProduct(payload: dict):
-    # print(payload["products"])
     
-    product_data=payload["product"]   # product_data will be an object
+# this is an interface in general
+# Now no instantiation can be done
+class QueueConsumer(ABC):
+    @abstractmethod
+    def consumeQueue(self,callback):
+        pass
     
-    # print(f"Product Data {product_data}")
-    return recommender.ingest_product(product_data)
-
-
-
-@app.post("/recommend")
-def recommendProducts(query: dict):
-    try:
-        print("Inside product recommendation")
-        userQuery=query["userQuery"] # userQuery python variable will have the string in it
-        return recommender.recommend_products(userQuery)
-    except Exception as e:
-        print(e)
-
+class RedisQueueConsumer(QueueConsumer):
+    def __init__(self,redisClient,timeout,queueName):
+        self.r=redisClient
+        self.timeout=timeout
+        self.queueName=queueName
     
+    def consumeQueue(self,callback):
+        while True:
+            result = self.r.brpop(self.queueName, timeout=self.timeout)
+            if result is None:
+                continue
+            _, data = result
+            products = json.loads(data)
+            callback(products)
+
+class RecommenderApp():
+    def __init__(self):
+        self.app = FastAPI(
+            title="MalikPetShop Recommender",
+            version="1.0.0"
+        )
+
+        # implementing cors so that preflight request dont fail
+        self.app.add_middleware(
+            CORSMiddleware,
+            allow_origins=[
+                "http://localhost:5173",
+                "http://localhost:5174",
+                "https://malik-pet-shop-main.vercel.app",
+                "malik-pet-shop-main-ovj0mol0i-taher-maliks-projects.vercel.app"
+                
+            ],
+            allow_credentials=True,
+            allow_methods=["*"],
+            allow_headers=["*"],
+        )
+        
+        # if backend database chages just change the obj
+        self.productIngestion=PostgreSQLDB()
+        
+        # if search approach changes just change this object
+        self.productSearch=CosineSearch()
+        
+        self.recommender=Recommender(self.productIngestion,self.productSearch)
+        
+        # so if we in future we change the queue via which async communication need to be done then it can be done easily
+        # self.r = redis.Redis(host='localhost') ## for local host stuff
+        self.r = redis.Redis(host=os.getenv("REDIS_URL"))
+        self.queueObj=RedisQueueConsumer(self.r,5,"ToIngest")
+        
+        # # start consumer in background
+        self.t = threading.Thread(target=self.queueObj.consumeQueue,args=(self.recommender.ingest_products,), daemon=True)
+        self.t.start()
+        
+        self.ingestion=Ingestion(self.recommender)
+        self.recommendationObj=Recommendation(self.recommender)
+        
+        
+    def healthCheck(self):
+        return {"status":"ok"}
     
-def consume():
-    while True:
-        result = r.brpop("ToIngest", timeout=5)
-        if result is None:
-            continue
-        _, data = result
-        products = json.loads(data)
-        recommender.ingest_products(products)
+    def routesRegistry(self):
+        # passing the definition of the function
+        self.app.get("/health")(self.healthCheck)
+        self.app.post("/ingest")(self.ingestion.ingestProducts)
+        self.app.post("/ingestSingleProduct")(self.ingestion.ingestProduct)
+        self.app.post("/recommend")(self.recommendationObj.recommendProducts)
+        
 
-# start consumer in background
-t = threading.Thread(target=consume, daemon=True)
-t.start()
-
+server = RecommenderApp()
+server.routesRegistry()
+app=server.app

@@ -1,25 +1,53 @@
 from database.db import get_connection
 from pgvector.psycopg2 import register_vector
+from abc import ABC,abstractmethod
 
-class VectorServices:
+
+class VectorServiceDatabase(ABC):
+    @abstractmethod
+    def add_product_embedding(self,product_id,productName, description, usp, embedding):
+        pass
+    
+    @abstractmethod
+    def addProductsEmbedding(self,embeddings: list, payload: list):
+        pass
+    
+    @abstractmethod
+    def deleteProduct(self,product_id: str):
+        pass
+    
+    @abstractmethod
+    def hard_reset(self):
+        pass
+    
+    
+    
+
+class PostgreSQLDB(VectorServiceDatabase):
     def add_product_embedding(self,product_id,productName, description, usp, embedding):
         conn = get_connection()
         register_vector(conn)
         cur = conn.cursor()
+        
+        try:
+            cur.execute("""
+                INSERT INTO product_embeddings (product_id, productName,description, usp, embedding)
+                VALUES (%s,%s, %s, %s, %s::vector)
+                ON CONFLICT (product_id) DO UPDATE SET
+                    productName= EXCLUDED.productName,
+                    description = EXCLUDED.description,
+                    usp = EXCLUDED.usp,
+                    embedding = EXCLUDED.embedding;
+            """, (product_id,productName, description, usp, embedding))
 
-        cur.execute("""
-            INSERT INTO product_embeddings (product_id, description, usp, embedding)
-            VALUES (%s,%s, %s, %s, %s::vector)
-            ON CONFLICT (product_id) DO UPDATE SET
-                productName= EXCLUDED.productName,
-                description = EXCLUDED.description,
-                usp = EXCLUDED.usp,
-                embedding = EXCLUDED.embedding;
-        """, (product_id,productName, description, usp, embedding))
-
-        conn.commit()
-        cur.close()
-        conn.close()
+        except Exception as e:
+            print(e)
+            return {"message": "Some problem occured while storing the embeddings"}
+            
+        finally:
+            conn.commit()
+            cur.close()
+            conn.close()
 
         return {"message": "Embedding stored ✅"}
 
@@ -28,30 +56,38 @@ class VectorServices:
         conn = get_connection()
         register_vector(conn)
         cur = conn.cursor()
+        
+        try:
 
-        # mirror hard_reset — wipe everything first
-        cur.execute("DELETE FROM product_embeddings;")
+            # mirror hard_reset — wipe everything first
+            cur.execute("DELETE FROM product_embeddings;")
 
-        for i, obj in enumerate(payload):
-            cur.execute("""
-                INSERT INTO product_embeddings (product_id, productName,description, usp, embedding)
-                VALUES (%s, %s,%s, %s, %s::vector)
-                ON CONFLICT (product_id) DO UPDATE SET
-                    productName=EXCLUDED.productName,
-                    description = EXCLUDED.description,
-                    usp         = EXCLUDED.usp,
-                    embedding   = EXCLUDED.embedding;
-            """, (
-                str(obj["_id"]),
-                obj["productName"],
-                obj["description"],
-                obj["usp"],
-                embeddings[i]
-            ))
-
-        conn.commit()
-        cur.close()
-        conn.close()
+            for i, obj in enumerate(payload):
+                cur.execute("""
+                    INSERT INTO product_embeddings (product_id, productName,description, usp, embedding)
+                    VALUES (%s, %s,%s, %s, %s::vector)
+                    ON CONFLICT (product_id) DO UPDATE SET
+                        productName=EXCLUDED.productName,
+                        description = EXCLUDED.description,
+                        usp         = EXCLUDED.usp,
+                        embedding   = EXCLUDED.embedding;
+                """, (
+                    str(obj["_id"]),
+                    obj["productName"],
+                    obj["description"],
+                    obj["usp"],
+                    embeddings[i]
+                ))
+                
+        except Exception as e:
+            return {"message": "Problem occured while storing embeddings"}
+                
+        finally:
+            conn.commit()
+            cur.close()
+            conn.close()
+            
+        return {"message": "Embedding stored ✅"}
 
     def deleteProduct(self,product_id: str):
             """Mirror of rebuild_faiss — just delete the product by id"""
@@ -76,7 +112,22 @@ class VectorServices:
             cur.close()
             conn.close()
 
-    def search_similar_products(self,query_embedding, top_k=5):
+    
+
+
+# Searching according to cosine similarity but what if we chnaged serach tenchique in future
+
+class SearchProductClass(ABC):
+    @abstractmethod
+    def search_similar_products(self,query_embedding,top_k):
+        pass
+    
+    
+class CosineSearch(SearchProductClass):
+    def __init__(self):
+        pass
+    
+    def search_similar_products(self, query_embedding, top_k=5):
         conn = get_connection()
         register_vector(conn)
         cur = conn.cursor()
@@ -105,4 +156,3 @@ class VectorServices:
             })
 
         return output
-

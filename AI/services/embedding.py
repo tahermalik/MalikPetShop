@@ -3,13 +3,26 @@ import os
 from google import genai
 from dotenv import load_dotenv
 from google.genai import types
+from abc import ABC,abstractmethod
 
-class createEmbedding:
+
+
+class CreateEmbedding:
+    @abstractmethod
+    def get_embedding(self,text: str) -> List[float]:
+        pass
+
+    @abstractmethod
+    def get_embeddings(self,texts: List[str]) -> List[List[float]]:
+        pass
+
+
+class GeminiEmbedding(CreateEmbedding):
     def __init__(self):
         load_dotenv()    # serches for .env from the root directory and thereby injects the first .env in the os enviroment
         # self.client=OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
         self.client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-
+        
     def get_embedding(self,text: str) -> List[float]:
         """
         Generate embedding for a single text
@@ -20,8 +33,7 @@ class createEmbedding:
             config=types.EmbedContentConfig(output_dimensionality=1536)
         )
         return response.embeddings[0].values
-
-
+    
     def get_embeddings(self,texts: List[str]) -> List[List[float]]:
         """
         Generate embeddings for multiple texts (batch)
@@ -32,3 +44,4 @@ class createEmbedding:
             config=types.EmbedContentConfig(output_dimensionality=1536)
         )
         return [item.values for item in response.embeddings]
+        
