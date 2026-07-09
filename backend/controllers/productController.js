@@ -2,7 +2,7 @@ import Product from "../schema/productSchema.js";
 import natural from "natural";
 import User from "../schema/userSchema.js";
 import { cartCleanUp } from "./cartController.js";
-import { wishListCleanUp } from "./userController.js";
+import { ingest_product, wishListCleanUp } from "./userController.js";
 import mongoose from "mongoose";
 import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
 import redisClient from "../config/redis.js";
@@ -138,7 +138,7 @@ export async function addProduct(req, res) {
         // ✅ upload image only when new product is actually being created
         const imagePath = fileBuffer ? await uploadToCloudinary(fileBuffer) : null;
 
-        await Product.create({
+        const doc=await Product.create({
             productName: productName,
             originalPrice: [Number(originalPrice)],
             brand: brand,
@@ -162,6 +162,8 @@ export async function addProduct(req, res) {
             usp: usp,
             overview:overview
         })
+
+        ingest_product(doc?._id)
 
         return res.status(201).json({ message: "Product successfully added into the DB" })
 

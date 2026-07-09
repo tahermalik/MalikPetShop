@@ -636,10 +636,12 @@ export async function forgotPassword(req, res) {
     try {
         const userEmail = req?.body?.userEmail;
         if (!userEmail) return res.status(404).json({ message: "Email not found", bool: false })
+
         const mailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
+
         if (!mailRegex.test(userEmail)) return res.status(400).json({ message: "Enter the valid email address", bool: false })
 
-
+        // finding the user via email
         let userId = await User.findOne({ email: userEmail }).select("_id");
         if (!userId) {
             return res.status(404).json({ message: "User is not registered", bool: false })
@@ -649,7 +651,7 @@ export async function forgotPassword(req, res) {
 
         //// seeting the OTP key ; for faster access
         const hashKey = `user:OTP:${userId}`
-        await redisClient.setEx(hashKey, 60 * 5, String(OTP))
+        await redisClient.setEx(hashKey, 60 * 5, String(OTP)) // setting the TTL for 5 minutes
 
         await ForgotPassword.findOneAndUpdate({ userId: userId._id }, { otp: OTP, expiryDate: new Date(Date.now() + 5 * 60 * 1000) }, { upsert: true })
 
@@ -687,9 +689,13 @@ export async function verifyOTP(req, res) {
     try {
         // console.log("inside verify OTP")
         const { OTPStr, userEmail } = req?.body;
+
         if (!OTPStr || !userEmail) return res.status(400).json({ message: "Both the fields are mandatory", bool: false })
+
         let userId = await User.findOne({ email: userEmail }).select("_id")
+
         if (!userId) return res.status(404).json({ message: "Either OTP or email is not correct", bool: false })
+            
         userId = userId._id
 
         /// this contains the OTP sent by the user
@@ -860,13 +866,32 @@ export async function ingest_products(req, res) {
         for (let i = 0; i < products.length; i++) products[i]["_id"] = products[i]["_id"].toString()
     
         // so that data can be properly stored in the redis
+        // stringifyProducts --> it is the list of objects
         let stringifyProducts=JSON.stringify(products)
+        console.log(stringifyProducts)
         redisClient.lPush("ToIngest",stringifyProducts)
 
         
-        /// part for the interserver communication
+        /// part of the inter-server communication and can be raplced with gRPC
         // const result = await axios.post(`${REC_ENDPOINT}/ingest`, { products }, { withCredentials: true })
 
+        return res.status(200).json({ message: "Product added into the queue" })
+
+    } catch (error) {
+        console.log(error)
+        return res.status(500).json({ message: "something went wrong while creating embeddings" })
+    }
+}
+
+export async function ingest_product(id) {
+    try {
+        id=id.toString();
+        const products = await Product.find({"_id":id}).select("_id description usp productName").lean()
+        for (let i = 0; i < products.length; i++) products[i]["_id"] = products[i]["_id"].toString()
+    
+        let stringifyProducts=JSON.stringify(products)
+        console.log(stringifyProducts)
+        redisClient.lPush("ToIngest",stringifyProducts)
         return res.status(200).json({ message: "Product added into the queue" })
 
     } catch (error) {
