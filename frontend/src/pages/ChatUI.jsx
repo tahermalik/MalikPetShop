@@ -4,10 +4,10 @@ import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import { setMessages } from "../redux/slices/chatSlice";
 import axios from "axios";
-import { USER_ENDPOINTS } from "./endpoints";
+import { RECCOMEND_ENDPOINT, USER_ENDPOINTS } from "./endpoints";
 import { useNavigate } from "react-router-dom";
 
-export default function ChatUI() {
+export default function ChatUI(props) {
   const dispatch = useDispatch();
   const navigate = useNavigate()
   const messages = useSelector((state) => state?.chat?.messages);
@@ -19,8 +19,14 @@ export default function ChatUI() {
     if (!input.trim()) return toast.error("You can't ask empty questions!");
 
     dispatch(setMessages({ role: "user", text: input }));
-    const response = await axios.post(`${USER_ENDPOINTS}/recommendProducts`, { userQuery: input }, { withCredentials: true })
-    const recommendedProductsArray = response?.data?.result
+    /// willl send data to node server and from there to python server
+    // const response = await axios.post(`${USER_ENDPOINTS}/recommendProducts`, { userQuery: input }, { withCredentials: true })
+    
+    /// directly making call to the python server
+    let response = await axios.post(`${RECCOMEND_ENDPOINT}/recommend`, { userQuery:input }, { withCredentials: true })
+    const recommendedProductsArray = response?.data
+    // console.log(recommendedProductsArray)
+    // console.log("recommended products"+recommendedProductsArray.length)
 
     const recommendedProductsObj = {
       role: "bot",
@@ -33,6 +39,7 @@ export default function ChatUI() {
         {
           name: `${recommendedProductsArray[i]["productName"]}`,
           usp: `${recommendedProductsArray[i]["usp"]}`,
+          productId:`${recommendedProductsArray[i]["product_id"]}`,
           productData: recommendedProductsArray[i]
         }
       )
@@ -49,7 +56,7 @@ export default function ChatUI() {
 
   return (
     <div className="h-full bg-blue-50 flex flex-col rounded-3xl">
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl flex flex-col overflow-hidden h-[80vh]" data-lenis-prevent>
+      <div className="w-full bg-white rounded-3xl shadow-2xl flex flex-col overflow-hidden h-[80vh]" data-lenis-prevent>
 
         {/* Header */}
         <div className="px-6 py-4 text-blue-800 font-semibold text-lg bg-blue-100 shadow-md">
@@ -59,7 +66,7 @@ export default function ChatUI() {
         {/* Messages */}
         <div className="flex-1 p-6 space-y-4 overflow-y-auto bg-blue-50 flex flex-col scrollbar-hide">
           <AnimatePresence>
-            {messages.map((msg, i) => (
+            {messages?.map((msg, i) => (
               <motion.div
                 key={i}
                 initial={{ opacity: 0, y: 12 }}
@@ -83,7 +90,7 @@ export default function ChatUI() {
                             <p className="font-semibold text-blue-900">{p.name}</p>
                           </div>
                           <p className="text-sm text-blue-800 mt-1">{p.usp}</p>
-                          <div onClick={(e) => { e.stopPropagation(); navigate("/SingleProductDisplay", { state: p.productData }) }} className="mt-2 px-3 py-1 bg-blue-400 text-white rounded-lg hover:bg-blue-300 font-medium transition w-fit">
+                          <div onClick={(e) => { e.stopPropagation(); navigate("/SingleProductDisplay", { state: p.productId }); props?.setOpen(false) }} className="mt-2 px-3 py-1 bg-blue-400 text-white rounded-lg hover:bg-blue-300 font-medium transition w-fit">
                             View Product →
                           </div>
                         </div>

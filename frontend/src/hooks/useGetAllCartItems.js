@@ -52,7 +52,8 @@ export function useGetAllCartItems(userId,refresh,shouldCallDB){
                 const productVariationData=cartData.map((obj)=>{return obj["productVariation"]})
                 const productQuantityData=cartData.map((obj)=>{return obj["productQuantity"]})
                 const brands=cartData.map((obj)=>{return obj["brand"]})
-                const secondsCallResult=await axios.post(`${PRODUCT_ENDPOINTS}/getProductsViaId`,{productIds:productIds},{withCredentials:true})
+                console.log("product ids",productIds)
+                const secondsCallResult=await axios.post(`${PRODUCT_ENDPOINTS}/getProductsViaId`,{productIds:productIds,productVariationArray:productVariationData},{withCredentials:true})
                 
                 setProductData(secondsCallResult?.data?.productData)
                 setProductVariationData(productVariationData)
@@ -68,7 +69,7 @@ export function useGetAllCartItems(userId,refresh,shouldCallDB){
         getAllCartItems()
     },[refresh])
 
-    console.log("Hola --> ",productData)
+    // console.log("Hola --> ",productData)
 
     // if the coupon is selected then that coupon OBJ other {} // coupon useState contains this
     return {productData,productVariationData,productQuantityData,realCartData,brandData,getCouponId,coupon}

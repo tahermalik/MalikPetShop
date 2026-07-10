@@ -7,6 +7,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { setCategoryState, setDetailOption, setLoginOption, setUserData } from "../redux/slices/userSlice";
 import toast from "react-hot-toast";
 import { replaceEntireWishList } from "../redux/slices/wishListSlice";
+import { FaEye,FaEyeSlash  } from "react-icons/fa";
+
 
 function Login() {
   const [isLoginMode, setIsLoginMode] = useState(true);

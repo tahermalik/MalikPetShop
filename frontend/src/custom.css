@@ -8,6 +8,10 @@ body::-webkit-scrollbar,html::-webkit-scrollbar {
   display: none; /* Chrome, Safari, Edge */
 }
 
+.no_scroll_bar::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Edge */
+}
+
 
 .owner_details {
   opacity: 0;

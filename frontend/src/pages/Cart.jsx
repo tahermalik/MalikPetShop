@@ -240,6 +240,7 @@ export default function CartPage() {
 
   function increaseQty(remainingStock, productId, productVariation) {
     try {
+      console.log("inside increase quantity")
       if (remainingStock > 0) {
         setCartData(prev =>
           prev.map(item => item.productId.toString() === productId && item.productVariation === productVariation ?
@@ -306,7 +307,7 @@ export default function CartPage() {
                   >
                     <div className="flex items-center gap-4 p-2 col-span-2">
                       <img
-                        src={`${BASE_URL}/${product.image[item.productVariation]}`}
+                        src={`${product?.image[item?.productVariation]}`}
                         alt={item.productName}
                         className="w-25 h-25 object-cover rounded-lg "
                       />
@@ -318,7 +319,7 @@ export default function CartPage() {
 
                     <div className="flex items-center justify-start sm:justify-center gap-3 pl-2 sm:p-2">
                       <div
-                        onClick={() => decreaseQty(item.productId.toString(), item.productVariation)}
+                        onClick={() => {console.log("Holaaaaaa"); decreaseQty(item.productId.toString(), item.productVariation)}}
                         className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold hover:bg-blue-200 flex items-center justify-center"
                       >
                         −

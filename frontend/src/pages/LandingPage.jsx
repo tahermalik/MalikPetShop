@@ -175,6 +175,25 @@ function AutoBrandSlider() {
     );
 }
 
+function HeroTagline() {
+    return (
+        <section className="w-full bg-[#F0F9FF] py-14 px-6 text-center">
+            <h1 className="text-3xl sm:text-5xl font-bold text-[#0D47A1] leading-tight">
+                Mumbai's Complete Online Pet Shop
+            </h1>
+            <p className="mt-4 text-[#1565C0] text-base sm:text-lg max-w-2xl mx-auto">
+                From premium dog food and cat treats to cages, toys, grooming kits, and clothing —
+                everything your pet needs, delivered to your door in Mumbai.
+            </p>
+            <Link to="/Product_Page">
+                <button className="mt-8 px-8 py-3 bg-[#0D47A1] text-white text-sm sm:text-base font-semibold rounded-full shadow-lg hover:bg-[#1565C0] transition-all duration-300">
+                    Shop Now →
+                </button>
+            </Link>
+        </section>
+    )
+}
+
 function Owner() {
     const myRef = useRef();
     const [isVisible, setIsVisible] = useState(false);
@@ -217,6 +236,109 @@ function Owner() {
         </div>
     );
 }
+
+const pets = [
+    { label: "Dogs", emoji: "🐶", desc: "Food, toys, clothing, grooming & more", type: "dog" },
+    { label: "Cats", emoji: "🐱", desc: "Food, treats, litter, toys & accessories", type: "cat" },
+    { label: "Birds", emoji: "🐦", desc: "Food, cages, bowls & supplements", type: "bird" },
+    { label: "Small Pets", emoji: "🐹", desc: "Hamsters, rabbits, turtles & more", type: "small pets" },
+];
+
+function ShopByPet() {
+    const navigate=useNavigate()
+    return (
+        <section className="w-full bg-[#F0F9FF] py-12 px-6">
+            <h2 className="text-2xl sm:text-3xl font-bold text-center text-[#0D47A1] mb-8">
+                Shop by Pet
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-4xl mx-auto">
+                {pets.map((pet) => (
+                    <div onClick={()=>{navigate("/Product_Page", { state: { query: pet.label, data: "search" } })}} className="flex flex-col items-center gap-3 p-6 rounded-2xl bg-[#EFF8FF] border border-[#BFDBFE] hover:shadow-lg hover:scale-105 transition-all duration-300 cursor-pointer">
+                        <span className="text-5xl">{pet.emoji}</span>
+                        <h3 className="text-[#0D47A1] font-bold text-lg">{pet.label}</h3>
+                        <p className="text-[#1565C0] text-xs text-center">{pet.desc}</p>
+                    </div>
+
+                ))}
+            </div>
+        </section>
+    )
+}
+
+const offerings = [
+    { emoji: "🍖", title: "Pet Food", desc: "Dry food, wet food, puppy & kitten food, veterinary diets for dogs and cats." },
+    { emoji: "🎾", title: "Toys", desc: "Interactive, squeaky, rope, catnip and flush toys to keep your pets entertained." },
+    { emoji: "✂️", title: "Grooming", desc: "Shampoos, brushes, nail cutters, deodorants, towels and more for all pets." },
+    { emoji: "🏠", title: "Cages & Bedding", desc: "Comfortable cages, beds, blankets, cooling mats and cushions for your pets." },
+    { emoji: "👕", title: "Clothing", desc: "T-shirts, winter wear, occasion outfits and shoes for dogs and cats." },
+    { emoji: "🍬", title: "Treats & Supplements", desc: "Biscuits, meat treats, creamy treats and health supplements for all pets." },
+];
+
+function WhatWeOffer() {
+    return (
+        <section className="w-full bg-white py-12 px-6">
+            <h2 className="text-2xl sm:text-3xl font-bold text-center text-[#0D47A1] mb-2">
+                What We Offer
+            </h2>
+            <p className="text-center text-[#1565C0] text-sm sm:text-base mb-8 max-w-xl mx-auto">
+                A complete range of pet products for dogs, cats, birds, hamsters, rabbits and turtles.
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 max-w-5xl mx-auto">
+                {offerings.map((item) => (
+                    <div key={item.title} className="flex flex-col gap-2 p-5 bg-white rounded-2xl border border-[#BFDBFE] hover:shadow-md transition-all duration-300">
+                        <span className="text-4xl">{item.emoji}</span>
+                        <h3 className="text-[#0D47A1] font-bold text-base">{item.title}</h3>
+                        <p className="text-[#1565C0] text-xs leading-relaxed">{item.desc}</p>
+                    </div>
+                ))}
+            </div>
+        </section>
+    )
+}
+
+const reasons = [
+    { emoji: "🏆", title: "15+ Years of Experience", desc: "Trusted by Mumbai pet parents since 2009. We know pets inside out." },
+    { emoji: "📦", title: "100+ Products", desc: "Huge variety of food, toys, grooming, cages and accessories all in one place." },
+    { emoji: "🐾", title: "All Pets Welcome", desc: "Dogs, cats, birds, hamsters, rabbits, turtles — we care for every pet." },
+    { emoji: "📍", title: "Based in Mumbai", desc: "Walk in or shop online. Located in Goregaon West, serving all of Mumbai." },
+];
+
+function WhyChooseUs() {
+    return (
+        <section className="w-full bg-[#0D47A1] py-12 px-6">
+            <h2 className="text-2xl sm:text-3xl font-bold text-center text-white mb-2">
+                Why Shop With Us?
+            </h2>
+            <p className="text-center text-[#BBDEFB] text-sm sm:text-base mb-8 max-w-xl mx-auto">
+                Malik Pet Shop — Mumbai's most loved pet store for over 15 years.
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-5xl mx-auto">
+                {reasons.map((r) => (
+                    <div key={r.title} className="flex flex-col items-center text-center gap-3 p-6 bg-white/10 rounded-2xl border border-white/20 hover:bg-white/20 transition-all duration-300">
+                        <span className="text-4xl">{r.emoji}</span>
+                        <h3 className="text-white font-bold text-sm sm:text-base">{r.title}</h3>
+                        <p className="text-[#BBDEFB] text-xs leading-relaxed">{r.desc}</p>
+                    </div>
+                ))}
+            </div>
+        </section>
+    )
+}
+
+function AIRecommendation() {
+  return (
+    <section className="w-full bg-white py-12 px-6 text-center">
+      <h2 className="text-2xl sm:text-3xl font-bold text-[#0D47A1] mb-3">
+        🤖 Smart Pet Product Recommendations
+      </h2>
+      <p className="text-[#1565C0] text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+        Describe what your pet needs and our smart tool will instantly recommend 
+        the right products — for dogs, cats, birds, and more.
+      </p>
+    </section>
+  )
+}
+
 
 function SmoothUnderline() {
     return (
@@ -647,6 +769,9 @@ export function Header({ open, setOpen, approachedFrom }) {
     const showDetailOption = useSelector((state) => state?.user?.detailOption)  // initially false
     const [data, setData] = useState("cat")
 
+    const [categoriesEntry, setCategoriesEntry] = useState(false)
+    const [categorieData, setCategoryData] = useState(false)
+
     const navigate = useNavigate()
     let clicked = "user"
 
@@ -657,7 +782,10 @@ export function Header({ open, setOpen, approachedFrom }) {
         const firstChildDiv = parentDiv.querySelector("div:first-child")
         setData(firstChildDiv.textContent.toLowerCase())
         dispatch(setPets(firstChildDiv.textContent.toLowerCase()))
-        if (!show) dispatch(setCategoryState())
+        if (!show){
+            dispatch(setCategoryState())
+            setCategoriesEntry(!categoriesEntry)
+        }
     }
     function detailsHandler(e) {
         const parentDiv = e.currentTarget;
@@ -679,13 +807,40 @@ export function Header({ open, setOpen, approachedFrom }) {
         }
     }
 
+    // to handle opening and closing of the category data
+    useEffect(() => {
+        // console.log("Leave is invoked",categoriesEntry,categorieData)
+        if (!categoriesEntry && !categorieData && show) dispatch(setCategoryState())
+    }, [categoriesEntry, categorieData])
+
     const dropdownRef = useRef(null)
     const loginRef = useRef(null)
     const contactRef = useRef(null)
+    const contactHeightRef = useRef(null)
+    const [contactHeight, setContactHeight] = useState(0);
+
+    const loginHeightRef = useRef(null)
+    const [loginHeight, setLoginHeight] = useState(0);
+
+    // adjusting the contact display box height
+    useEffect(() => {
+        if (contactHeightRef.current) {
+            const height = contactHeightRef.current.getBoundingClientRect().height;
+            setContactHeight(height + 10); // 10px gap below the target
+        }
+    }, []);
+
+    // adjusting the login display box height
+    useEffect(() => {
+        if (loginHeightRef.current) {
+            const height = loginHeightRef.current.getBoundingClientRect().height;
+            setLoginHeight(height + 12); // 12px gap below the target
+        }
+    }, []);
 
     useLayoutEffect(() => {
         if (headerRef.current) {
-            console.log("header height",headerRef.current.offsetHeight)
+            console.log("header height", headerRef.current.offsetHeight)
             dispatch(setHeaderHight(headerRef.current.offsetHeight))
         }
     }, [])
@@ -698,6 +853,8 @@ export function Header({ open, setOpen, approachedFrom }) {
             if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
                 if (show) {
                     dispatch(setCategoryState());
+                    setCategoryData(false)
+                    setCategoriesEntry(false)
                 }
             }
             if (loginRef.current && !loginRef.current.contains(event.target)) {
@@ -773,28 +930,28 @@ export function Header({ open, setOpen, approachedFrom }) {
         }
     }
 
-    async function logoutClicked(e){
+    async function logoutClicked(e) {
         let result
-        try{
+        try {
             e.stopPropagation()
-            result=await axios.post(`${USER_ENDPOINTS}/logout`,{},{withCredentials:true})
+            result = await axios.post(`${USER_ENDPOINTS}/logout`, {}, { withCredentials: true })
             toast.success(result?.data?.message)
-        }catch(error){
+        } catch (error) {
             console.log("error while clicking logout")
             toast.error(error?.response?.data?.message)
 
         }
     }
 
-    async function viewOrderPlaced(e){
-        try{
+    async function viewOrderPlaced(e) {
+        try {
             e.stopPropagation();
             if (approachedFrom === "Home") navigate("/viewOrderPlaced")
             else if (approachedFrom === "Product_Page") navigate("/Product_Page/viewOrderPlaced")
             else if (approachedFrom === "SingleProductDisplay") navigate("/Product_Page/SingleProductDisplay/viewOrderPlaced")
 
-        }catch(error){
-            console.log("some error occured while clicking the viewOrderPlaced",error)
+        } catch (error) {
+            console.log("some error occured while clicking the viewOrderPlaced", error)
             toast.error("some error occured while clicking the viewOrderPlaced")
         }
     }
@@ -808,7 +965,7 @@ export function Header({ open, setOpen, approachedFrom }) {
                 {/* Upper Header */}
                 <div className="upper_header grid grid-cols-[0.2fr_1.8fr] grid-rows-2 sm:flex sm:flex-row justify-center sm:justify-evenly items-center gap-3 py-3 w-[100vw] text-[#0A3D62]">
                     <div className="l-upper-header flex flex-row gap-2 items-center justify-center">
-                        <div onClick={(e)=>{e.stopPropagation(); navigate("/")}} className="hidden sm:flex justify-center items-center cursor-pointer">
+                        <div onClick={(e) => { e.stopPropagation(); navigate("/") }} className="hidden sm:flex justify-center items-center cursor-pointer">
                             <img
                                 src="/logo_img_2_rbg.png"
                                 alt="logo_img"
@@ -840,21 +997,21 @@ export function Header({ open, setOpen, approachedFrom }) {
                     </div>
 
                     {/* Right Upper Header */}
-                    <div className="r-upper-header col-span-2 flex flex-row justify-evenly items-center gap-3 w-[100vw] sm:gap-4 sm:mt-0 sm:w-fit h-fit">
+                    <div className="r-upper-header col-span-2 flex flex-row justify-evenly items-center gap-4 w-[100vw] sm:gap-4 sm:mt-0 sm:w-fit h-fit">
                         <div className="flex flex-row gap-1 w-full justify-evenly items-center">
 
                             {/* Contact */}
-                            <div ref={contactRef} className="cursor-pointer hover:rounded-2xl relative flex flex-row items-center w-fit transition-all duration-200 hover:bg-[#A8DAFF]/40 p-2 rounded-xl">
-                                <div className="flex flex-row justify-center items-center" onMouseEnter={(e) => detailsHandler(e)}>
+                            <div ref={contactRef} className="cursor-pointer hover:rounded-2xl relative flex flex-row items-center w-fit transition-all duration-200 hover:bg-[#A8DAFF]/40 p-2 rounded-xl" onMouseLeave={(e) => dispatch(setDetailOption())}>
+                                <div ref={contactHeightRef} className="flex flex-row justify-center items-center" onMouseEnter={(e) => detailsHandler(e)}>
                                     <div className="" data-details="details"><IoIosContact color="#4AA9F7" className="text-3xl md:text-4xl" /></div>
                                     {(!showDetailOption) && <div><RiArrowDropDownLine size={20} /></div>}
                                     {showDetailOption && <div><RiArrowDropUpLine size={20} /></div>}
                                 </div>
                                 {showDetailOption &&
-                                    <div className="h-auto backdrop-blur-xl absolute top-[30px] flex flex-col gap-1 bg-white/90 p-3 shadow-lg rounded-2xl">
+                                    <div className="h-auto backdrop-blur-xl absolute flex flex-col gap-1 bg-white/90 p-2 shadow-lg rounded-2xl left-0" style={{ top: contactHeight }}>
                                         <div className="flex flex-row items-center gap-2 pl-1">
                                             <div><HiOutlineMail color="#054873" /></div>
-                                            <div className="text-[#054873] text-sm"><span>tahermalik2002@gmail.com</span></div>
+                                            <div className="text-[#054873] text-sm"><span>malikpetshop2021@gmail.com</span></div>
                                         </div>
                                         <div className="flex flex-row items-center gap-2 pl-1">
                                             <div><FaPhoneAlt color="#054873" /></div>
@@ -866,18 +1023,18 @@ export function Header({ open, setOpen, approachedFrom }) {
                             </div>
 
                             {/* Login */}
-                            <div ref={loginRef} className="cursor-pointer hover:rounded-2xl flex flex-row justify-center items-center transition-all duration-200 hover:bg-[#A8DAFF]/40 p-2 rounded-xl">
-                                <div className="flex flex-row items-center justify-center" onMouseEnter={(e) => detailsHandler(e)}>
+                            <div ref={loginRef} className="cursor-pointer hover:rounded-2xl flex flex-row justify-center items-center transition-all duration-200 hover:bg-[#A8DAFF]/40 p-2 rounded-xl relative" onMouseLeave={(e) => dispatch(setLoginOption())}>
+                                <div ref={loginHeightRef} className="flex flex-row items-center justify-center" onMouseEnter={(e) => detailsHandler(e)} >
                                     <div className="flex flex-row justify-center items-center" data-details="user"><FaUser color="#4AA9F7" className="text-2xl" /></div>
                                     {(!showLoginOption || clicked !== "user") && <div><RiArrowDropDownLine size={20} /></div>}
                                     {showLoginOption && clicked === "user" && <div><RiArrowDropUpLine size={20} /></div>}
                                 </div>
                                 {showLoginOption &&
-                                    <div className="w-fit h-auto backdrop-blur-xl absolute top-[50px] flex flex-col gap-1 bg-white/90 p-3 shadow-lg rounded-2xl">
+                                    <div className="w-fit h-auto backdrop-blur-xl absolute flex flex-col gap-1 bg-white/90 p-3 shadow-lg rounded-2xl left-0 z-40" style={{ top: loginHeight }}>
                                         <Link to="/Login" state={{ user: "user" }}><div className="hover:bg-[#DFF3FF] hover:rounded-xl px-3 py-1 cursor-pointer text-[#054873]">User Login</div></Link>
                                         <Link to="/Login" state={{ user: "admin" }}><div className="hover:bg-[#DFF3FF] hover:rounded-xl px-3 py-1 cursor-pointer text-[#054873]">Admin Login</div></Link>
 
-                                        <div onClick={(e)=>logoutClicked(e)} className="hover:bg-[#DFF3FF] hover:rounded-xl px-3 py-1 cursor-pointer text-[#054873]">
+                                        <div onClick={(e) => logoutClicked(e)} className="hover:bg-[#DFF3FF] hover:rounded-xl px-3 py-1 cursor-pointer text-[#054873]">
                                             Logout
                                         </div>
                                     </div>
@@ -905,7 +1062,9 @@ export function Header({ open, setOpen, approachedFrom }) {
                 </div>
 
                 {/* Lower Header */}
-                <div className="lower_header hidden sm:flex flex-row justify-evenly items-center gap-3 w-full h-[40%] bg-gradient-to-r from-[#7DC6FF] to-[#4AA9F7] text-white shadow-inner">
+                <div className="lower_header hidden sm:flex flex-row justify-evenly items-center gap-3 w-full h-[40%] bg-gradient-to-r from-[#7DC6FF] to-[#4AA9F7] text-white shadow-inner"
+                onMouseEnter={(e) => setCategoriesEntry(true)} onMouseLeave={(e) => { e.stopPropagation(); setCategoriesEntry(false) }}
+                >
                     <div className="flex flex-row justify-evenly items-center w-full">
                         <div onMouseEnter={categoriesHandler} className="xs:text-xs sm:text-sm md:text-lg flex flex-row justify-center items-center hover:underline hover:decoration-white cursor-pointer px-4 py-1 rounded-xl transition-all duration-200">
                             <div className="text-black">Cat</div>
@@ -938,6 +1097,7 @@ export function Header({ open, setOpen, approachedFrom }) {
 
 
                 {show && <div
+                    onMouseLeave={(e) => { e.stopPropagation(); setCategoryData(false); }} onMouseEnter={(e) => setCategoryData(true)}
                     ref={dropdownRef}
                     className={`scoll-lower-header absolute left-0 h-auto w-full bg-white/95 shadow-xl backdrop-blur-lg flex flex-row flex-wrap p-3
                transition-all duration-300 ease-out transform origin-top scale-y-100`}
@@ -1243,7 +1403,7 @@ function MapEmbed() {
     // const destination = "19.155878838522607, 72.83596398249723"; 
     const shopLat = "19.155878838522607";
     const shopLng = "72.83596398249723";
-    const destination ="Malik Pet Shop & Cage House, Shop No.11, Veena apartment, New Link Rd, near Oshiwara depot, Sejal Park, Best Nagar, Goregaon West, Mumbai, Maharashtra 400104"
+    const destination = "Malik Pet Shop & Cage House, Shop No.11, Veena apartment, New Link Rd, near Oshiwara depot, Sejal Park, Best Nagar, Goregaon West, Mumbai, Maharashtra 400104"
 
     function openGoogleMaps() {
         if (navigator.geolocation) {
@@ -1418,9 +1578,26 @@ export default function LandingPage() {
             {/* This feature is currently under development */}
             <Breadcrumbs />
             <AutoBrandSlider />
+            <HeroTagline />
             <Owner />
-            <ShowFeedBack feedBack={feedBack} />
-            <FeedBack refresh={feedBackRefresh} setRefresh={setFeedBackRefresh} />
+
+
+            <ShopByPet />
+            <WhatWeOffer />
+            <WhyChooseUs />
+            <AIRecommendation />
+
+
+            {feedBack &&
+                <>
+                    <ShowFeedBack feedBack={feedBack} />
+                    <FeedBack refresh={feedBackRefresh} setRefresh={setFeedBackRefresh} />
+                </>
+            }
+            {!feedBack &&
+                <div>FeedBack loading ...</div>
+
+            }
             <Footer />
         </div>
     )

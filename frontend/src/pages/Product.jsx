@@ -18,9 +18,10 @@ import { IoMdClose } from "react-icons/io";
 import { FaArrowLeftLong } from "react-icons/fa6";
 import { SideBar, SubMenu } from "./LandingPage"
 import { Breadcrumbs } from "./Breadcrumbs"
-import { setCompleteProductInfo } from "../redux/slices/productSlice"
+import { setProductId, setBrandName  } from "../redux/slices/productSlice"
 import { addBrand } from "../redux/slices/cartSlice"
 import store from "../redux/store.js"
+import ScrollToTop from "./Utility.jsx"
 
 function CheckBoxes(props) {
     const dispatch = useDispatch();
@@ -125,10 +126,10 @@ const PriceRange = () => {
     );
 };
 
-export const items_flavor = ["tuna", "vegetables", "salmon", "meat", "mackerel", "seafood", "a", "f", "r", "w"]
-export const items_breed = ["mini", "medium", "maxi"]
-export const items_diet = ["veg", "non-veg"]
-export const items_brands = ["grain zero", "pedigree", "smart heart", "whiskas", "meo", "purepet", "drools", "chappi", "sense", "royal canin", "maxi"]
+export const items_flavor = ["Tuna", "Vegetables", "Salmon", "Meat", "Mackerel", "Seafood", "NA", "Other"]
+export const items_breed = ["Mini", "Medium", "Maxi", "NA", "Other"]
+export const items_diet = ["Veg", "Non-veg"]
+export const items_brands = ["Grain Zero", "Pedigree", "Smart Heart", "Whiskas", "Meo", "Purepet", "Drools", "Chappi", "Sense", "Royal Canin", "Maxi", "Other"]
 
 function Filter() {
     ///// checked list is maintained in order to find out which all filters are been selected by the user 
@@ -475,10 +476,10 @@ function ProductCard(props) {
     const loadingRef = useRef({});
 
     useLayoutEffect(() => {
-        const userWishListIds = userWishListData.map((obj) => { return obj["productId"] })
+        const userWishListIds = userWishListData?.map((obj) => { return obj["productId"] }) || []
         console.log("loading wishList", userWishListData)
         //// product is there present in the wishList
-        if (userWishListIds.includes(props?.productId)) {
+        if (userWishListIds?.includes(props?.productId)) {
 
             //// implementing this so that the user can add variation of prouct in the wishList
             const productVariationData = userWishListData.map((obj) => {
@@ -548,43 +549,7 @@ function ProductCard(props) {
     }, []);
 
     
-    const wishList=useSelector((state)=>state?.wishList?.wishList)
-
-    // async function favProduct(e) {
-    //     try {
-
-    //         // as ref return an object where current is the key and all the value stored by the ref is stored as the value of the current object
-    //         clearTimeout(debounceRef.current)
-
-    //         e.stopPropagation();
-    //         e.preventDefault()
-    //         const newIsPresent = !isPresent
-    //         setIsPresent(newIsPresent) /// toggling is done over here
-
-    //         const obj = {
-    //             productId: props?.productId,
-    //             productVariation: imgCounter
-    //         }
-
-            
-    //         //// this line is written at end as dispatch is asynchronous in nature
-    //         dispatch(setFavourite(obj))
-
-    //         // backend call will be done after 800 ms once the user stops clicking on the heart icon
-    //         debounceRef.current=setTimeout(async ()=>{
-    //             // read fresh state at the time timer fires
-    //             const latestWishList = store.getState()?.wishList?.wishList;
-
-    //             const result=await axios.post(`${USER_ENDPOINTS}/favourite`,{wishList:latestWishList},{withCredentials:true})
-    //         },800)
-            
-
-    //     } catch (error) {
-    //         console.log("wrong in favourite product", error)
-    //         toast.error(error?.response?.data?.message)
-    //     }
-    // }
-
+    // const wishList=useSelector((state)=>state?.wishList?.wishList)
     async function favProduct(e) {
         try {
 
@@ -669,40 +634,39 @@ function ProductCard(props) {
             {skeleton ? <ProductCardSkeleton /> :
 
                 // initially setting 0th product to be displayed whicle clicking on the product
-                <div className="w-[100%] h-[450px] bg-white flex flex-col rounded-2xl 
+                <div className="w-[100%] h-[450px] max-sm:h-[400px] bg-white flex flex-col rounded-2xl 
                 shadow-md hover:shadow-xl transition-all duration-300 
                 border border-blue-100 cursor-pointer">
 
-                    <div className="sm:text-[13px] bg-blue-50 text-blue-700 
-                    h-[5%] w-[100%] rounded-t-2xl p-1 
-                    font-medium tracking-wide">
-                        Extra <span className="font-semibold">5%</span> discount , use the code
-                        <span className="font-semibold"> MPSCH</span>
-                    </div>
-
-                    <div className="h-[40%] w-[100%] pl-0.5 pr-0.5 
+                    
+                    {/* Section 1 — Image */}
+                    <div className="h-[45%] w-[100%] pl-0.5 pr-0.5 
                     bg-blue-50 flex items-center justify-center">
                         <img
                             className="h-[100%] w-[100%] object-contain 
                        transition-transform duration-300 hover:scale-105"
-                            src={`${BASE_URL}/${props.imagesArray[imgCounter]}`}
-                            alt={`${props.imagesArray[imgCounter]}`}
+                            src={`${props?.imagesArray[imgCounter]}`}
+                            alt={`${props?.productName}`}
                         />
                     </div>
 
+                    {/* Section 2 — Content (name + price) */}
                     <div className="flex flex-col justify-evenly h-[40%] w-[100%] pl-2 pr-2">
-                        <div className="product-data line-clamp-3 w-[100%] 
-                        text-gray-800 font-semibold">
+                        
+                        {/* Name — always reserves exactly 2 lines, clamps if longer */}
+                        <div className="product-data line-clamp-2 h-[48px] max-sm:h-[40px] leading-6 max-sm:leading-5 w-[100%] 
+                        text-gray-800 font-semibold overflow-hidden max-sm:text-sm">
                             {props.productName}
                         </div>
 
+                        {/* Price */}
                         <div className="price font-sans text-gray-800 flex justify-between items-center">
                             <div className="w-[70%]">
-                                <span className="font-sans sm:text-lg lg:text-xl text-blue-700 font-semibold">
+                                <span className="font-sans sm:text-lg lg:text-xl max-sm:text-base text-blue-700 font-semibold">
                                     &#8377;{discountCalc(props.originalPriceArray[imgCounter], props.discountArray[imgCounter])}
                                 </span>
 
-                                <span className="font-sans sm:text-sm text-blue-500 ml-1">
+                                <span className="font-sans sm:text-sm max-sm:text-[10px] text-blue-500 ml-1">
                                     (&#8377;{gramAmountCalc(
                                         props.originalPriceArray[imgCounter],
                                         props.discountArray[imgCounter],
@@ -711,10 +675,10 @@ function ProductCard(props) {
                                 </span>
 
                                 <p className="text-gray-500">
-                                    <span className="line-through font-sans sm:text-sm">
+                                    <span className="line-through font-sans sm:text-sm max-sm:text-[15px]">
                                         &#8377;{props.originalPriceArray[imgCounter]}
                                     </span>
-                                    <span className="sm:text-sm text-blue-600 ml-1 font-medium">
+                                    <span className="sm:text-sm max-sm:text-[15px] text-blue-600 ml-1 font-medium">
                                         Discount {props.discountArray[imgCounter]}%
                                     </span>
                                 </p>
@@ -725,23 +689,23 @@ function ProductCard(props) {
                                 {/* Decrement */}
                                 <div
                                     onClick={(e) => decreaseQty(e)}
-                                    className="flex justify-center items-center w-6 h-6 rounded-full border border-blue-500
-                                            text-blue-600 font-bold text-lg
+                                    className="flex justify-center items-center w-6 h-6 max-sm:w-5 max-sm:h-5 rounded-full border border-blue-500
+                                            text-blue-600 font-bold text-lg max-sm:text-base
                                             hover:bg-blue-50 active:scale-95 transition"
                                 >
                                     −
                                 </div>
 
                                 {/* Quantity */}
-                                <span className="min-w-[20px] text-center font-semibold text-gray-800">
+                                <span className="min-w-[20px] text-center font-semibold text-gray-800 max-sm:text-sm">
                                     {qty}
                                 </span>
 
                                 {/* Increment */}
                                 <div
                                     onClick={(e) => increaseQty(e)}
-                                    className="flex justify-center items-center w-6 h-6 rounded-full bg-blue-600
-                                        text-white font-bold text-lg
+                                    className="flex justify-center items-center w-6 h-6 max-sm:w-5 max-sm:h-5 rounded-full bg-blue-600
+                                        text-white font-bold text-lg max-sm:text-base
                                         hover:bg-blue-700 active:scale-95 transition"
                                 >
                                     +
@@ -751,13 +715,13 @@ function ProductCard(props) {
 
                         </div>
 
-                        <div className="flex justify-between items-center">
-                            <div className="flex flex-row gap-1 font-sans text-[10px] flex-wrap">
+                        <div className="grid grid-cols-[0.9fr_0.1fr] grid-rows-1 justify-between items-center">
+                            <div className="grid grid-cols-3 grid-rows-2 gap-1 max-sm:gap-0.5 font-sans text-[10px] max-sm:text-[9px] overflow-auto shrink-0">
                                 {props.netWeightArray.map((offer, index) => (
                                     <div
                                         className={`border flex flex-row justify-center items-center 
-                                    px-2 py-0.5 rounded-full font-semibold cursor-pointer 
-                                    transition-all duration-200
+                                    px-2 py-0.5 max-sm:px-1.5 rounded-full font-semibold cursor-pointer 
+                                    transition-all duration-200 w-auto
                                     ${imgCounter === index
                                                 ? "border-blue-600 bg-blue-600 text-white"
                                                 : "border-blue-300 text-blue-700 hover:bg-blue-100"
@@ -778,9 +742,9 @@ function ProductCard(props) {
                                 <div
                                     onClick={(e) => deleteProduct(e)}
                                     className="p-1 cursor-pointer rounded-full 
-                               hover:bg-red-100 transition-colors"
+                               hover:bg-red-100 transition-colors flex flex-row items-center justify-center"
                                 >
-                                    <MdOutlineDeleteOutline size={20} className="text-red-600" />
+                                    <MdOutlineDeleteOutline size={20} className="max-sm:!size-4 text-red-600" />
                                 </div>
                             )}
 
@@ -788,10 +752,11 @@ function ProductCard(props) {
                                 <div
                                     onClick={(e) => favProduct(e)}
                                     className="p-1 cursor-pointer rounded-full 
-                               hover:bg-blue-100 transition-colors"
+                               hover:bg-blue-100 transition-colors flex flex-row items-center justify-center"
                                 >
                                     <IoIosHeart
                                         size={20}
+                                        className="max-sm:!size-4"
                                         color={isPresent ? "red" : "white"}
                                         style={{ stroke: "red", strokeWidth: 20 }}
                                     />
@@ -802,7 +767,7 @@ function ProductCard(props) {
 
                     <div className="relative flex flex-row justify-center items-center h-[15%] w-[100%] rounded-2xl">
                         <button className="flex flex-row justify-center items-center w-[100%] h-[100%] 
-                        bg-blue-600 text-white font-semibold rounded-b-2xl cursor-pointer 
+                        bg-blue-600 text-white font-semibold max-sm:text-sm rounded-b-2xl cursor-pointer 
                         transition-all duration-300 hover:bg-blue-700 hover:tracking-wide"
                             onClick={(e) => {
                                 e.stopPropagation()
@@ -825,7 +790,7 @@ function ProductCard(props) {
                         >
                             Add to Cart
                         </button>
-                        {userData !== null && <div onClick={(e)=>{e.stopPropagation()}} className="absolute bottom-0 w-[100%] flex justify-center items-center text-sm">
+                        {userData !== null && <div onClick={(e)=>{e.stopPropagation()}} className="absolute bottom-0 w-[100%] flex justify-center items-center text-sm max-sm:text-[11px]">
                             {quantityPresent} items present in the cart
                         </div>}
                     </div>
@@ -840,18 +805,19 @@ function DisplayProducts(props) {
 
     const [page, setPage] = useState(1);
     const navigate = useNavigate();
-    const dispatch=useDispatch()
+    const dispatch = useDispatch()
 
     const { productData, hasMore, loading } = useGetAllProduct(props?.refresh, props?.query, page, setPage);
+
     function productClicked(product) {
-        dispatch(setCompleteProductInfo(product))
-        navigate("/Product_Page/SingleProductDisplay", { state: product })
+        dispatch(setBrandName(product?.brand))
+        dispatch(setProductId(product?._id))
+        navigate("/Product_Page/SingleProductDisplay", { state: product._id })
     }
 
     useEffect(() => {
         const observer = new IntersectionObserver(
             ([entry]) => {
-                // 👇 THIS IS WHERE YOUR LINE GOES
                 if (entry.isIntersecting && hasMore && !loading) {
                     setPage((prev) => prev + 1);
                 }
@@ -861,6 +827,7 @@ function DisplayProducts(props) {
 
         if (props?.loaderRef.current) {
             observer.observe(props?.loaderRef.current);
+            props?.setHasMore(hasMore)
         }
 
         return () => observer.disconnect();
@@ -868,24 +835,37 @@ function DisplayProducts(props) {
 
     if (productData.length === 0) {
         return (
-            <div>Loading...</div>
-        )
-    } else {
-        // console.log(productData)
-        // console.log(productData[0]["image"])
-
-        return (
-            <>
-                {productData.map((product) => {
-                    return (
-                        <div onClick={() => productClicked(product)} className="h-fit w-[90%] sm:w-[250px] gap-2">
-                            <ProductCard imagesArray={product.image} netWeightArray={product.netWeight} originalPriceArray={product.originalPrice} discountArray={product.discountValue} productName={product.productName} productId={product._id} stock={product.stock} reservedStock={product.reservedStock} refresh={props.refresh} setRefresh={props.setRefresh} brand={product.brand}/>
-                        </div>
-                    )
-                })}
-            </>
+            <div className="flex items-center justify-center w-full py-10">
+                <div className="text-gray-500 text-sm">Loading...</div>
+            </div>
         )
     }
+
+    return (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 px-3 sm:px-0">
+            {productData.map((product) => (
+                <div
+                    key={product._id}
+                    onClick={() => productClicked(product)}
+                    className="w-full cursor-pointer"
+                >
+                    <ProductCard
+                        imagesArray={product.image}
+                        netWeightArray={product.netWeight}
+                        originalPriceArray={product.originalPrice}
+                        discountArray={product.discountValue}
+                        productName={product.productName}
+                        productId={product._id}
+                        stock={product.stock}
+                        reservedStock={product.reservedStock}
+                        refresh={props.refresh}
+                        setRefresh={props.setRefresh}
+                        brand={product.brand}
+                    />
+                </div>
+            ))}
+        </div>
+    )
 }
 
 export default function Product() {
@@ -921,7 +901,7 @@ export default function Product() {
             <SubMenu animal={animal} />
 
             <Breadcrumbs/>
-            <div className={`w-[100%] flex flex-col sm:flex-row`} style={{ height: `${productHeight}px` }}>
+            <div className={`w-[100%] flex flex-col sm:flex-row h-auto`} >
 
                 {/* Filter Display for Desktop */}
                 <div className="hidden sm:block
@@ -952,18 +932,18 @@ export default function Product() {
 
 
 
-                <div className="h-auto sm:w-4/5 p-2 flex flex-row flex-wrap justify-center sm:justify-between items-center sm:items-start gap-x-2 gap-y-10 overflow-auto" data-lenis-prevent>
-                    <DisplayProducts refresh={refresh} setRefresh={setRefresh} query={query} data={data} loaderRef={loaderRef} setHasMore={setHasMore} hasMore={hasMore} />
+                <div className="h-auto sm:w-4/5 p-2 flex flex-row flex-wrap justify-center sm:justify-between items-center sm:items-start gap-x-2 gap-y-10 border-l border-black">
+                    <DisplayProducts refresh={refresh} setRefresh={setRefresh} query={query} data={data} loaderRef={loaderRef} setHasMore={setHasMore} />
                 </div>
                 {/* Loader trigger */}
-                {hasMore && (
-                    <div
-                        ref={loaderRef}
-                        className="text-center py-4 text-gray-500 relative z-[-2]"
-                    >
-                    </div>
-                )}
             </div>
+            {hasMore && (
+                <div
+                    ref={loaderRef}
+                    className="text-center py-4 text-gray-500 relative"
+                > Loading More Data...
+                </div>
+            )}
             <Footer />
 
         </>
