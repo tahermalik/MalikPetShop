@@ -415,7 +415,7 @@ export async function getProductsViaIds(req, res) {
         const { productIds, productVariationArray } = req?.body
         // console.log("Inside backend", productIds, productVariationArray)
 
-        const productData = await Product.find({ _id: { $in: productIds } }).select("-cleanProductName -category -expiryDate -manufactureDate -type -pet -stock -reservedStock -breed -diet -wishList -cart -productString -description -usp -createdAt -updatedAt").lean() // will return the array of objects
+        const productData = await Product.find({ _id: { $in: productIds } }).select("-cleanProductName -category -expiryDate -manufactureDate -type -pet -breed -diet -wishList -cart -productString -description -usp -createdAt -updatedAt").lean() // will return the array of objects
         // console.log(productData) //it is an array of objects
 
         // this is done in order to maintain the order in which frontend sends the id
