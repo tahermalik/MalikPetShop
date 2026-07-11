@@ -21,6 +21,7 @@ import toast from "react-hot-toast";
 import emailQueue from "../queues/emailQueue.js";
 import generalQueue from "../queues/generalQeue.js";
 import { getIO } from "../socket.js";
+import mergeCartQueue from "../queues/mergeCartQueue.js";
 
 /// working
 export async function login(req, res) {
@@ -59,7 +60,16 @@ export async function login(req, res) {
             { expiresIn: "7d" } // token valid for 7 days
         );
         const updatedWishListData=await mergeWishList(user._id, reduxWishListData)
-        await mergeCartItems(user._id, guestId)
+        
+        // this is for the synchronous communication
+        // await mergeCartItems(user._id, guestId)
+
+        // this is for the asynchronous communication
+        // adding job to the mergeCartQueue
+        await mergeCartQueue.add('mergeCartItems', {
+            userId: user._id,
+            guestId: guestId
+        });
 
         const updatedUser = await User.findById(user._id).select("-email")
         // console.log("toeken",token)

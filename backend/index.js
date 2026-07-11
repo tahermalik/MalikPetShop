@@ -28,6 +28,7 @@ import emailWorker from "./workers/emailWorker.js";
 import generalWorker from "./workers/generalWorker.js";
 import orderWorker from "./workers/orderWorker.js";
 import orderRouter from "./routers/orderRoutes.js";
+import cartQueueWorker from "./workers/cartQueueWorker.js";
 
 
 const app = express();
@@ -141,7 +142,7 @@ cron.schedule("*/30 * * * *", async () => {
           const item = cart.products[i];
           if (now - item.reservedAt > RESERVATION_PERIOD) {
             await Product.updateOne(
-              { _id: item.productId },
+              { _id: item.productId , [`$reservedStock.${item?.productVariation}`]:{$gte:item?.productQuantity}},
               { $inc: { [`reservedStock.${item.productVariation}`]: -item.productQuantity } }
             ).session(session);
 

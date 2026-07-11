@@ -20,8 +20,6 @@ export async function addToCart(req, res) {
         const userInfo=req?.userInfo;
         guestId = req?.cookies?.guestId;
 
-       
-       
         userId=userInfo?.id
 
         productId = req?.body?.productId
@@ -32,7 +30,7 @@ export async function addToCart(req, res) {
         const isGuest = !!guestId
 
         // so the productData is the object
-        if (!isUser && !isGuest) return res.status(400).json({ message: "Both fields cannot be null" })
+        if (!isUser && !isGuest) return res.status(400).json({ message: "Either should be login or Guest" })
 
         if (!productId || productVariation === undefined || quantity === undefined) return res.status(400).json({ message: "All the fields are mandatory" })
 
@@ -61,6 +59,8 @@ export async function addToCart(req, res) {
         /// checking the availabilty of the product
         // console.log(productData["stock"][productVariation], "Helo")
         await session.startTransaction()
+
+        // written in one shot so that all opr can be done in one go
         const reserveResult = await Product.updateOne(
             {
                 _id: productId,
@@ -91,7 +91,7 @@ export async function addToCart(req, res) {
         }
         
         await redisClient.hSet(hashKey,redisKey,quantity)
-        if(isGuest) await redisClient.expire(hashKey,60*60);
+        if(isGuest) await redisClient.expire(hashKey,60*60);    // expire after 1 hour
 
         /// if already there are some items in the cart
         if (cart) {
@@ -198,8 +198,8 @@ export async function addToCart(req, res) {
 /// working for both
 export async function getCartItems(req, res) {
     try {
-
-        const userInfo=req?.userInfo;
+        
+        const userInfo=req?.userInfo;   // all thanks to the middleware
         let guestId = req?.cookies?.guestId;
 
         /// we are dealing with the guest
@@ -303,7 +303,7 @@ export async function removerCartItem(req, res) {
         const isUser = !!userId
         const isGuest = !!guestId
 
-        
+        // this check is sumply useless middleware is handling this
         if (!isUser && !isGuest) return res.status(400).json({ message: "User should be either logged or guest" })
            
         const hashKey=isUser ? `user:${userId}`:`guest:${guestId}`
@@ -317,6 +317,7 @@ export async function removerCartItem(req, res) {
         // console.log("Taher", cart, guestId)
         if (!cart) return res.status(404).json({ message: "Cart not found", bool: false })
 
+        // cart.products is an array of objects
         const cartItem = cart.products.find((p) => p.productId.toString() === productId && p.productVariation === productVariation)
 
         if (!cartItem) return res.status(404).json({ message: "Product not Found" })

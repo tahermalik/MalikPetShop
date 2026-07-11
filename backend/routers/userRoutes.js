@@ -29,7 +29,7 @@ uRouter.get("/displayFeedBack",(req,res)=>displayFeedBack(req,res))
 /// address routes
 uRouter.post("/setAddress",(req,res)=>setAddress(req,res))
 
-/// Guest
+/// Guest --> without any kind of middleware
 uRouter.get("/getGuestId",(req,res)=>getGuestId(req,res))
 
 // ChatBot

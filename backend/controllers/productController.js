@@ -185,6 +185,8 @@ export async function displayProduct(req, res) {
         const isUser = !!userId
         const isGuest = !!guestId
 
+        if(!isGuest && !isUser) res.status(406).json({"message":"Guest ID not found"})
+
         let userQuery = req?.body?.userQuery
         if (!userQuery) userQuery = ""
         userQuery = userQuery.trim().replace(/\s+/g, " ").toLowerCase();
