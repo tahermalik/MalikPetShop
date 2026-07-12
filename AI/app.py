@@ -72,7 +72,8 @@ class RecommenderApp():
                 "http://localhost:5173",
                 "http://localhost:5174",
                 "https://malik-pet-shop-main.vercel.app",
-                "malik-pet-shop-main-ovj0mol0i-taher-maliks-projects.vercel.app"
+                "malik-pet-shop-main-ovj0mol0i-taher-maliks-projects.vercel.app",
+                "https://malik-pet-shop.vercel.app"
                 
             ],
             allow_credentials=True,
