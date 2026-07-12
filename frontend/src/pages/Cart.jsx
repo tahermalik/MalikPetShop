@@ -224,6 +224,7 @@ export default function CartPage() {
   }, [])
 
 
+  // debounce logic works on every 0.8 seconds
   useEffect(() => {
     const timeout = setTimeout(async () => {
       await axios.post(

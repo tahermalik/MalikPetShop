@@ -25,9 +25,11 @@ import { OrderPlaced } from "./pages/orderPlaced";
 
 function App() {
   useLenis();
+
+  // the endpoint which is responsile for the guest ID generation
   useEffect(() => {
     async function setGuestId() {
-      console.log
+      console.log("hola")
       try {
         await axios.get(`${USER_ENDPOINTS}/getGuestId`, { withCredentials: true });
       } catch (err) {
