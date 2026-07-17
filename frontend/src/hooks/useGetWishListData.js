@@ -2,7 +2,7 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import { PRODUCT_ENDPOINTS, USER_ENDPOINTS } from "../pages/endpoints";
 import { useSelector, useDispatch } from "react-redux";
-import { removeMissingFromWishlist, replaceEntireWishList } from "../redux/slices/wishListSlice";
+import { removeMissingFromWishlist, replaceEntireWishList, setFavourite } from "../redux/slices/wishListSlice";
 import toast from "react-hot-toast";
 import store from "../redux/store";
 import socket from "../../socket";
@@ -61,6 +61,8 @@ export default function useGetWishListData(userId, refresh) {
         socket.on("addWishList", (data) => {
             // data will be an object
             console.log("Received:", data);
+            dispatch(setFavourite({"productId":data?._id,"productVariation":data?.productVariation}))
+
             setProductData((prev) => [...prev, data])
             setProductVaraitionData((prev) => [...prev, data?.productVariation])
         });
