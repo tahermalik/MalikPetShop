@@ -269,6 +269,7 @@ export async function favourite(req, res) {
     try {
         console.log("inside favourite")
         // if the user is guest
+
         if (req?.userInfo === undefined) return res.status(200).json({ message: "As the user is guest", comment: "GUEST" })
 
 
@@ -360,6 +361,7 @@ export async function favourite(req, res) {
             }
             const io = getIO();
             io.to(userId).emit("addWishList", wishListObj);
+            console.log(`After sending message to the user ${userId}`)
 
             return res.status(200).json({ message: "Product added to wishlist", comment: "NOT GUEST" });
 
@@ -395,9 +397,9 @@ export async function removeFavourite(req, res) {
 
         const wishListDataUpdated = await User.findById(userId).select("wishList");
 
-        if (wishListDataUpdated.wishList.length === initialLength) {
-            return res.status(404).json({ message: "Product is not in the wishlist", comment: "NOT GUEST" })
-        }
+        // if (wishListDataUpdated.wishList.length === initialLength) {
+        //     return res.status(404).json({ message: "Product is not in the wishlist", comment: "NOT GUEST" })
+        // }
 
         // productIds after deletion
         const productIds = wishListDataUpdated.wishList.map((obj) => obj["productId"])
@@ -414,6 +416,9 @@ export async function removeFavourite(req, res) {
         }
 
         await redisClient.del(`WishList:${userId}`)
+
+        const io = getIO();
+        io.to(userId).emit("removeWishList", {productId:productId.toString(),productVariation:productVariation});
 
         return res.status(200).json({ message: "Product removed from the wishlist", comment: "NOT GUEST" })
     } catch (error) {
