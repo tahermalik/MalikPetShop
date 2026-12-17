@@ -42,6 +42,7 @@ const addressSchema = new mongoose.Schema({
         trim: true,
     }
 },{timestamps:true})
+// on update operation the updated_at field will be updated automatically by just mentioning timestamps:true
 
 const Address = mongoose.model("Address", addressSchema);
 export default Address

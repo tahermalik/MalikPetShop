@@ -37,6 +37,7 @@ const app = express();
 const server = http.createServer(app);
 const io = initSocket(server);
 
+// middleware
 io.use((socket, next) => {
     try {
         const rawCookie = socket.handshake.headers.cookie;
@@ -45,7 +46,7 @@ io.use((socket, next) => {
             return next(new Error("No cookies found"));
         }
 
-        // 🔥 Parse cookies
+        // Parse cookies
         const parsedCookies = cookie.parse(rawCookie);
 
         const token = parsedCookies.token;
@@ -54,7 +55,7 @@ io.use((socket, next) => {
             return next(new Error("No token found"));
         }
 
-        // 🔥 Verify token
+        // Verify token
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
         socket.userId = decoded.id;
@@ -148,7 +149,7 @@ cron.schedule("*/30 * * * *", async () => {
 
 
             cart.products.splice(i, 1);
-            console.log(`✅ ${item.productId} released from ${cart?._id} `);
+            console.log(`${item.productId} released from ${cart?._id} `);
             updated = true;
           }
         }

@@ -1,6 +1,6 @@
 import { Server } from "socket.io";
 
-let io; // 🔥 shared variable
+let io; // shared variable
 
 export const initSocket = (server) => {
     io = new Server(server, {

@@ -13,6 +13,7 @@ import redisClient from "../config/redis.js";
 export async function addToCart(req, res) {
     let productId, productVariation, quantity;
     const session=await mongoose.startSession()
+    
     let userId,guestId;
     try {
         console.log("adding the product into cart")
@@ -189,7 +190,7 @@ export async function addToCart(req, res) {
         return res.status(200).json({ message: "item added to the cart successfully" })
 
     } catch (error) {
-        session.abortTransaction()
+        await session.abortTransaction()
         console.log("wrong in add to cart", error);
         return res.status(500).json({ message: "Server fucked at add to cart" })
     }
@@ -418,6 +419,7 @@ export async function mergeCartItems(userId, guestId) {
             } else productMap.set(key, guestProducts[i])
         }
 
+        // because during adding the products into the cart as the guest, reservation was implemented
         for (let i = 0; i < guestProducts.length; i++) {
             const item = guestProducts[i]
             const res = await Product.updateOne(
@@ -468,6 +470,8 @@ export async function mergeCartItems(userId, guestId) {
             const key = mergedArray[i].productId
             keys.add(key)
         }
+
+        // for the analytics things
         await Product.updateMany(
             { _id: { $in: [...keys] } },
             { $addToSet: { cart: userId } },
@@ -496,6 +500,7 @@ export async function mergeCartItems(userId, guestId) {
 }
 
 // working
+// when the admin deletes the porduct--> so the product also need to deleted from the user's cart
 export async function cartCleanUp(productId, productVariation,session) {
     try {
         let cartUserIds = await Product.findById(productId).select("cart").session(session)
