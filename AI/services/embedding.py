@@ -4,6 +4,7 @@ from google import genai
 from dotenv import load_dotenv
 from google.genai import types
 from abc import ABC,abstractmethod
+import time
 
 
 
@@ -38,10 +39,18 @@ class GeminiEmbedding(CreateEmbedding):
         """
         Generate embeddings for multiple texts (batch)
         """
-        response = self.client.models.embed_content(
-            model="gemini-embedding-001",
-            contents=texts,
-            config=types.EmbedContentConfig(output_dimensionality=1536)
-        )
-        return [item.values for item in response.embeddings]
-        
+        finalList=[]
+        for i in range(0,len(texts),100):
+            response = self.client.models.embed_content(
+                model="gemini-embedding-001",
+                contents=texts[i:i+100],
+                config=types.EmbedContentConfig(output_dimensionality=1536)
+            )
+            finalList.extend([item.values for item in response.embeddings])
+            print(i)
+            time.sleep(62)
+        return finalList
+    
+# if we decide to create embeddings from OpenAI
+class OpenAiEmpbedding(CreateEmbedding):
+    pass    

@@ -131,6 +131,7 @@ class CosineSearch(SearchProductClass):
         conn = get_connection()
         register_vector(conn)
         cur = conn.cursor()
+        
 
         # <=> for cosine similarity and thereby array is converted into the vector so that comarison can be done
         cur.execute("""
@@ -141,6 +142,42 @@ class CosineSearch(SearchProductClass):
         """, (query_embedding, top_k))
 
         results = cur.fetchall()
+        
+
+        cur.close()
+        conn.close()
+
+        # format output
+        output = []
+        # print(results)
+        for row in results:
+            output.append({
+                "product_id": row[0],
+                "productName":row[1],
+                "description": row[2],
+                "usp": row[3]
+            })
+            
+        # print(output)
+
+        return output
+    
+    def search_advice(self, query_embedding, top_k=5):
+        conn = get_connection()
+        register_vector(conn)
+        cur = conn.cursor()
+        
+
+        # <=> for cosine similarity and thereby array is converted into the vector so that comarison can be done
+        cur.execute("""
+            SELECT information, embedding
+            FROM advice_embeddings
+            ORDER BY embedding <=> %s::vector   
+            LIMIT %s;
+        """, (query_embedding, top_k))
+
+        results = cur.fetchall()
+        
 
         cur.close()
         conn.close()
@@ -149,10 +186,10 @@ class CosineSearch(SearchProductClass):
         output = []
         for row in results:
             output.append({
-                "product_id": row[0],
-                "productName":row[1],
-                "description": row[2],
-                "usp": row[3]
+                "information": row[0]
             })
+            
+        # print(output)
+        
 
         return output

@@ -13,8 +13,17 @@ cur = conn.cursor()
 # );
 # """)
 
+# cur.execute("""
+# alter table product_embeddings add column productName TEXT
+# """)
+
+
+#### schema for the table holding the embeddings for the advice stuff
 cur.execute("""
-alter table product_embeddings add column productName TEXT
+CREATE TABLE IF NOT EXISTS advice_embeddings (
+    information TEXT,
+    embedding VECTOR(1536)
+);
 """)
 
 

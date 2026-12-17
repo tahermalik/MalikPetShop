@@ -40,9 +40,16 @@ class Recommender:
         return response
     
     def recommend_products(self,userQuery: str):
+        print("Hola" ,"-->",userQuery)
         embedding=self.e.get_embedding(userQuery)
+        
         # will return the list of dictionary
         return self.productSearchVS.search_similar_products(embedding,top_k=5)
+    
+    def recommend_advice(self,userQuery:str):
+        embedding=self.e.get_embedding(userQuery)
+        return self.productSearchVS.search_advice(embedding,top_k=5)
+        
         
     
     
