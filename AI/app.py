@@ -164,8 +164,8 @@ class ChatBot():
         
         # so if we in future we change the queue via which async communication need to be done then it can be done easily
         
-        self.r = redis.Redis(host='localhost') ## for local host stuff
-        # self.r = redis.Redis(host=os.getenv("REDIS_URL"))
+        # self.r = redis.Redis(host='localhost') ## for local host stuff
+        self.r = redis.Redis(host=os.getenv("REDIS_URL"))
         
         self.queueObj=RedisQueueConsumer(self.r,5,"ToIngest")
         
