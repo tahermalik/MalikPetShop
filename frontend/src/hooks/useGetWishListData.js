@@ -26,6 +26,8 @@ export default function useGetWishListData(userId, refresh) {
 
                 } else {  // data will come from redis if it is a hit otherwise from DB and populate redis
                     wishListData = wishList_result?.data?.wishListData
+
+                    // for the eventual consistency
                     dispatch(replaceEntireWishList(wishListData))
 
                 }

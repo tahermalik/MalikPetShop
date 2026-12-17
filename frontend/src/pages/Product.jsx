@@ -558,10 +558,10 @@ function ProductCard(props) {
            
             // as the ref.current is an object of productId would be the key
             if (loadingRef.current[`${productId}_${imgCounter}`]) {
-                return; // 🚫 block spam click
+                return; // block spam click
             }
 
-            // adding the guad for the product on the click
+            // adding the guard for the product on the click
             // like as soon as the user clicks the heart icon redux will be updated , but the guard will be set so the button can be disable and after some time it will be enabled
             loadingRef.current[`${productId}_${imgCounter}`] = true;
 
@@ -579,6 +579,7 @@ function ProductCard(props) {
             
             //// this line is written at end as dispatch is asynchronous in nature
             dispatch(setFavourite(obj))
+            // if present then remove otherwise add the object
             
             try{
                 await axios.post(
@@ -715,6 +716,7 @@ function ProductCard(props) {
 
                         </div>
 
+                        {/* weights section */}
                         <div className="grid grid-cols-[0.9fr_0.1fr] grid-rows-1 justify-between items-center">
                             <div className="grid grid-cols-3 grid-rows-2 gap-1 max-sm:gap-0.5 font-sans text-[10px] max-sm:text-[9px] overflow-auto shrink-0">
                                 {props.netWeightArray.map((offer, index) => (
@@ -765,6 +767,7 @@ function ProductCard(props) {
                         </div>
                     </div>
 
+                    {/* Section 3 — Add to Cart stuff*/}
                     <div className="relative flex flex-row justify-center items-center h-[15%] w-[100%] rounded-2xl">
                         <button className="flex flex-row justify-center items-center w-[100%] h-[100%] 
                         bg-blue-600 text-white font-semibold max-sm:text-sm rounded-b-2xl cursor-pointer 

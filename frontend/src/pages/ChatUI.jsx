@@ -21,31 +21,45 @@ export default function ChatUI(props) {
     dispatch(setMessages({ role: "user", text: input }));
     /// willl send data to node server and from there to python server
     // const response = await axios.post(`${USER_ENDPOINTS}/recommendProducts`, { userQuery: input }, { withCredentials: true })
-    
+
     /// directly making call to the python server
-    let response = await axios.post(`${RECCOMEND_ENDPOINT}/recommend`, { userQuery:input }, { withCredentials: true })
-    const recommendedProductsArray = response?.data
-    // console.log(recommendedProductsArray)
-    // console.log("recommended products"+recommendedProductsArray.length)
+    let response = await axios.post(`${RECCOMEND_ENDPOINT}/chat`, { userQuery: input }, { withCredentials: true })
+    const resultArray = response?.data
+    // console.log(resultArray)
+    // console.log("recommended products"+resultArray.length)
 
     const recommendedProductsObj = {
       role: "bot",
       text: "Here are some usefull recommendations!!!",
-      products: []
-    }
-    for (let i = 0; i < recommendedProductsArray.length; i++) {
-
-      recommendedProductsObj["products"].push(
-        {
-          name: `${recommendedProductsArray[i]["productName"]}`,
-          usp: `${recommendedProductsArray[i]["usp"]}`,
-          productId:`${recommendedProductsArray[i]["product_id"]}`,
-          productData: recommendedProductsArray[i]
-        }
-      )
+      products: [],
+      type: "recommend"
     }
 
-    dispatch(setMessages(recommendedProductsObj))
+    const adviceObj = {
+      role: "bot",
+      text: "Here is a usefull Advice!!!",
+      advice: {},
+      type: "advice"
+    }
+    console.log(resultArray)
+    if (resultArray.length >= 5) {
+      for (let i = 0; i < resultArray.length - 1; i++) {
+
+        recommendedProductsObj["products"].push(
+          {
+            name: `${resultArray[i]["productName"]}`,
+            desc: `${resultArray[i]["description"]}`,
+            productId: `${resultArray[i]["product_id"]}`,
+            productData: resultArray[i]
+          }
+        )
+      }
+
+      dispatch(setMessages(recommendedProductsObj))
+    } else {
+      adviceObj["advice"] = resultArray[0]
+      dispatch(setMessages(adviceObj))
+    }
     setInput("");
   };
 
@@ -77,8 +91,10 @@ export default function ChatUI(props) {
                 <div className={`max-w-[80%] px-4 py-3 rounded-2xl shadow-md ${msg.role === "user" ? "bg-blue-300 text-blue-900" : "bg-white text-blue-800"
                   }`}
                 >
+                  {/* if the object contains text in it */}
                   {msg.text && <p>{msg.text}</p>}
 
+                  {/* if the it is product recommendation */}
                   {msg.products && (
                     <div className="mt-3 space-y-3">
                       {msg.products.map((p) => (
@@ -89,7 +105,7 @@ export default function ChatUI(props) {
                           <div className="flex justify-between items-center">
                             <p className="font-semibold text-blue-900">{p.name}</p>
                           </div>
-                          <p className="text-sm text-blue-800 mt-1">{p.usp}</p>
+                          <p className="text-sm text-blue-800 mt-1">{p.desc}</p>
                           <div onClick={(e) => { e.stopPropagation(); navigate("/SingleProductDisplay", { state: p.productId }); props?.setOpen(false) }} className="mt-2 px-3 py-1 bg-blue-400 text-white rounded-lg hover:bg-blue-300 font-medium transition w-fit">
                             View Product →
                           </div>
@@ -97,6 +113,41 @@ export default function ChatUI(props) {
                       ))}
                     </div>
                   )}
+
+                  {msg.type === "advice" && (
+                    <div className="mt-3 space-y-3">
+                      <div className="flex flex-col p-3 rounded-xl bg-blue-50 shadow hover:shadow-lg transition-all duration-300 border border-blue-100">
+
+                        {/* Summary */}
+                        <p className="font-semibold text-blue-900">
+                          {msg.advice["summary"]}
+                        </p>
+
+                        {/* Advice */}
+                        <p className="text-sm text-blue-800 mt-2 leading-relaxed">
+                          {msg.advice["advice"]}
+                        </p>
+
+                        {/* Not covered */}
+                        {msg.advice["not_covered"] && (
+                          <div className="mt-3 px-3 py-2 rounded-lg bg-white border-l-4 border-blue-300 text-sm text-blue-700">
+                            <span className="block text-xs font-semibold uppercase tracking-wide text-blue-400 mb-0.5">
+                              Not covered
+                            </span>
+                            {msg.advice["not_covered"]}
+                          </div>
+                        )}
+
+                        {/* Sufficient context */}
+                        {msg.advice["sufficient_context"] && (
+                          <p className="mt-2 text-xs text-blue-500 italic">
+                            {msg.advice["sufficient_context"]}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
                 </div>
               </motion.div>
             ))}
